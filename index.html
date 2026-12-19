@@ -4,6 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Мій словник · данська → українська</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#4B5BD6" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Словник" />
 <style>
   :root {
     --bg: #F4F5F7; --surface: #FFFFFF; --ink: #1C2230; --muted: #6B7280;
@@ -119,6 +124,12 @@
         <button class="btn ghost" onclick="document.getElementById('importFile').click()">Відновити з файлу</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="backupImport(event)" />
+    </div>
+
+    <div id="remindWrap" style="margin-top:14px;">
+      <div class="section-title" style="margin-left:2px;">Нагадування про повторення</div>
+      <button class="btn soft" id="remindBtn" onclick="toggleReminders()">Увімкнути нагадування</button>
+      <div class="muted" id="remindHint" style="font-size:12px; margin:8px 2px 0;">Коли слова чекають на повторення, застосунок нагадає при відкритті.</div>
     </div>
 
     <!-- ХМАРНА СИНХРОНІЗАЦІЯ (видно лише якщо вказано ключі Supabase) -->
@@ -694,7 +705,67 @@
       renderHeader(); renderDict();
     });
   }
+  // ── PWA: service worker (офлайн-доступ) ────────────────────────
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
+  // ── Нагадування про повторення ─────────────────────────────────
+  var REMIND_KEY = "slovnyk_remind";
+  var REMIND_LAST = "slovnyk_remind_last";
+  function remindOn() { try { return localStorage.getItem(REMIND_KEY) === "1"; } catch (e) { return false; } }
+  function setRemind(v) { try { localStorage.setItem(REMIND_KEY, v ? "1" : "0"); } catch (e) {} }
+
+  function updateRemindUI() {
+    var btn = document.getElementById("remindBtn");
+    var hint = document.getElementById("remindHint");
+    if (!btn) return;
+    if (!("Notification" in window)) {
+      btn.style.display = "none";
+      hint.textContent = "Цей браузер не підтримує сповіщення.";
+      return;
+    }
+    if (remindOn() && Notification.permission === "granted") {
+      btn.textContent = "Вимкнути нагадування";
+      hint.textContent = "Нагадування ввімкнено. Коли є слова до повторення, застосунок сповістить при відкритті.";
+    } else {
+      btn.textContent = "Увімкнути нагадування";
+      hint.textContent = "Коли слова чекають на повторення, застосунок нагадає при відкритті.";
+    }
+  }
+
+  function toggleReminders() {
+    if (!("Notification" in window)) return;
+    if (remindOn() && Notification.permission === "granted") {
+      setRemind(false); updateRemindUI(); return;
+    }
+    Notification.requestPermission().then(function (p) {
+      if (p === "granted") { setRemind(true); maybeNotify(); }
+      else { setRemind(false); }
+      updateRemindUI();
+    });
+  }
+
+  function maybeNotify() {
+    try {
+      if (!remindOn() || !("Notification" in window) || Notification.permission !== "granted") return;
+      var dc = dueCount();
+      if (dc <= 0) return;
+      var today = new Date().toISOString().slice(0, 10);
+      var last = "";
+      try { last = localStorage.getItem(REMIND_LAST) || ""; } catch (e) {}
+      if (last === today) return;          // не частіше разу на день
+      try { localStorage.setItem(REMIND_LAST, today); } catch (e) {}
+      var body = dc === 1 ? "1 слово чекає на повторення." : (dc + " слів чекають на повторення.");
+      new Notification("Мій словник", { body: body, icon: "icon-192.png" });
+    } catch (e) {}
+  }
+
+  updateRemindUI();
   render();
+  setTimeout(maybeNotify, 1500);
 </script>
 </body>
 </html>
