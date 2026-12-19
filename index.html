@@ -2,21 +2,29 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Мій словник · данська → українська</title>
 <style>
   :root {
     --bg: #F4F5F7; --surface: #FFFFFF; --ink: #1C2230; --muted: #6B7280;
-    --line: #E6E8EC; --accent: #4B5BD6; --accent-soft: #EEF0FB;
+    --line: #E6E8EC; --accent: #4B5BD6; --accent-text: #4B5BD6; --accent-soft: #EEF0FB;
     --success: #2E7D5B; --again: #B5532A;
     --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171C; --surface: #1E2128; --ink: #E7E9EE; --muted: #9AA3B2;
+      --line: #2B2F39; --accent: #5B6CF0; --accent-text: #AEB8FF; --accent-soft: #242A42;
+      --success: #5FBF93; --again: #E0906B;
+    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); }
   body { font-family: var(--sans); color: var(--ink); max-width: 560px; margin: 0 auto; padding: 16px; min-height: 100vh; }
   h1 { font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: -0.3px; margin: 0; }
   .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .syncchip { font-size: 12px; color: var(--accent-text); margin-top: 4px; display: none; }
   .tabs { display: flex; gap: 6px; margin: 14px 0 16px; }
   .tab { flex: 1; font: 600 14px var(--sans); padding: 9px 4px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   .tab.active { border-color: var(--accent); background: var(--accent); color: #fff; }
@@ -28,32 +36,33 @@
   .btn { width: 100%; font: 600 16px var(--sans); border-radius: 12px; padding: 13px 18px; border: 1px solid transparent; cursor: pointer; transition: opacity .15s; }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn.primary { background: var(--accent); color: #fff; }
-  .btn.soft { background: var(--accent-soft); color: var(--accent); }
+  .btn.soft { background: var(--accent-soft); color: var(--accent-text); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
   .btn.success { background: var(--success); color: #fff; }
-  .btn.again { background: #fff; color: var(--again); border: 1px solid var(--again); }
+  .btn.again { background: var(--surface); color: var(--again); border: 1px solid var(--again); }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .word-item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
   .word-da { font-family: var(--serif); font-size: 17px; font-weight: 600; }
   .word-uk { font-size: 14px; color: var(--muted); }
-  .del { border: none; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 6px; }
-  .spk { border: none; background: none; color: var(--accent); font-size: 18px; cursor: pointer; padding: 6px; line-height: 1; }
-  .word-actions { display: flex; align-items: center; gap: 0; }
+  .iconbtn { border: none; background: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 6px; line-height: 1; }
+  .spk { border: none; background: none; color: var(--accent-text); font-size: 18px; cursor: pointer; padding: 6px; line-height: 1; }
+  .word-actions { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
   .muted { color: var(--muted); }
   .center { text-align: center; }
-  .hint { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { font: 500 14px var(--serif); background: var(--accent-soft); color: var(--accent); border: none; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .chip { font: 500 14px var(--serif); background: var(--accent-soft); color: var(--accent-text); border: none; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
   .flash { min-height: 170px; display: flex; flex-direction: column; justify-content: center; text-align: center; margin-bottom: 16px; }
   .flash .front { font-family: var(--serif); font-size: 30px; font-weight: 700; }
   .flash .back { font-size: 20px; font-weight: 600; margin-top: 6px; }
   .toggle { display: inline-flex; gap: 6px; margin-top: 16px; }
   .toggle button { font: 600 13px var(--sans); padding: 6px 12px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
-  .toggle button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .toggle button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
   .dir-toggle { display: flex; gap: 6px; }
   .dir-toggle button { flex: 1; font: 600 13px var(--sans); padding: 9px 6px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
-  .dir-toggle button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .dir-toggle button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+  .section-title { font: 600 13px var(--sans); color: var(--muted); margin: 18px 2px 8px; }
   .spacer { height: 12px; }
 </style>
 </head>
@@ -61,6 +70,7 @@
   <div>
     <h1>Мій словник</h1>
     <div class="sub" id="sub">данська → українська</div>
+    <div class="syncchip" id="syncStatus"></div>
   </div>
 
   <div class="tabs">
@@ -94,18 +104,42 @@
     </div>
 
     <div class="spacer"></div>
-    <div id="dictHeader" class="muted" style="font-size:13px; margin:18px 2px 8px; display:none;"></div>
+    <input id="searchInput" placeholder="🔎 Пошук у словнику" style="display:none" autocomplete="off" oninput="dictFilter=this.value; renderDict()" />
+    <div id="dictHeader" class="section-title" style="display:none;"></div>
     <div id="dictList"></div>
+
     <div id="exportWrap" style="display:none; margin-top:8px;">
       <button class="btn soft" onclick="exportCsv()">Скопіювати як CSV (для Anki)</button>
     </div>
+
     <div id="backupWrap" style="margin-top:14px;">
-      <div class="muted" style="font-size:13px; margin:0 2px 8px;">Резервна копія (щоб перенести між пристроями)</div>
+      <div class="section-title" style="margin-left:2px;">Резервна копія (щоб перенести між пристроями)</div>
       <div class="row">
         <button class="btn soft" id="backupBtn" onclick="backupExport()">Зберегти копію</button>
         <button class="btn ghost" onclick="document.getElementById('importFile').click()">Відновити з файлу</button>
       </div>
       <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="backupImport(event)" />
+    </div>
+
+    <!-- ХМАРНА СИНХРОНІЗАЦІЯ (видно лише якщо вказано ключі Supabase) -->
+    <div id="syncWrap" style="display:none; margin-top:14px;">
+      <div class="section-title" style="margin-left:2px;">Хмарна синхронізація</div>
+      <div id="syncSignedOut">
+        <input id="authEmail" type="email" placeholder="email" autocomplete="username" autocapitalize="none" style="margin-bottom:8px" />
+        <input id="authPass" type="password" placeholder="пароль (мін. 6 символів)" autocomplete="current-password" style="margin-bottom:8px" />
+        <div class="row">
+          <button class="btn primary" onclick="authSignIn()">Увійти</button>
+          <button class="btn ghost" onclick="authSignUp()">Реєстрація</button>
+        </div>
+        <div id="authMsg" class="muted" style="font-size:12px; margin-top:8px;"></div>
+      </div>
+      <div id="syncSignedIn" style="display:none;">
+        <div class="muted" style="font-size:13px; margin:0 2px 8px;" id="syncWho"></div>
+        <div class="row">
+          <button class="btn soft" onclick="fullSync()">Синхронізувати зараз</button>
+          <button class="btn ghost" onclick="authSignOut()">Вийти</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -119,7 +153,18 @@
     </div>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  // ═══════════════════════════════════════════════════════════════
+  //  НАЛАШТУВАННЯ SUPABASE
+  //  Встав сюди дані свого проєкту Supabase (Settings → API).
+  //  Поки вони порожні, програма працює локально (без хмари).
+  //  anon-ключ публічний — його безпечно тримати тут за умови,
+  //  що в базі ввімкнено RLS (інструкція у файлі supabase-setup.sql).
+  // ═══════════════════════════════════════════════════════════════
+  var SUPABASE_URL = "";
+  var SUPABASE_ANON_KEY = "";
+
   // ── Сховище (localStorage; відкат у памʼять) ───────────────────
   var KEY = "slovnyk_v1";
   var memFallback = null;
@@ -127,8 +172,8 @@
     try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : []; }
     catch (e) { return memFallback ? JSON.parse(memFallback) : []; }
   }
-  function save(deck) {
-    var s = JSON.stringify(deck);
+  function save(d) {
+    var s = JSON.stringify(d);
     try { localStorage.setItem(KEY, s); } catch (e) { memFallback = s; }
   }
 
@@ -140,9 +185,17 @@
   var inputDir = "da2uk";
   var lastTranslated = "";
   var queue = null, revealed = false;
+  var dictFilter = "";
+  var editingId = null;
 
+  // стан синхронізації
+  var supa = null, signedInUser = null, syncState = "off";
+
+  function genId() { return Date.now() + "_" + Math.random().toString(36).slice(2, 7); }
+  function keyOf(da) { return (da || "").trim().toLowerCase(); }
   function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function escAttr(s) { return esc(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
 
   // ── Озвучення данською (Web Speech API) ────────────────────────
   var daVoice = null;
@@ -190,7 +243,7 @@
     document.getElementById("variantChips").innerHTML = "";
   }
 
-  // ── Кілька варіантів перекладу (з MyMemory) ────────────────────
+  // ── Варіанти перекладу ─────────────────────────────────────────
   function extractVariants(data, word, primary) {
     var out = [], seen = {}, w = (word || "").toLowerCase();
     function add(s) {
@@ -209,7 +262,6 @@
     return out.slice(0, 6);
   }
 
-  // ── Синоніми з двомовного словника Google (без ключа) ──────────
   async function fetchGoogleDict(word, sl, tl) {
     var url = "https://translate.googleapis.com/translate_a/single?client=gtx&dj=1&sl=" + sl + "&tl=" + tl + "&dt=t&dt=bd&q=" + encodeURIComponent(word);
     var r = await fetch(url);
@@ -232,7 +284,6 @@
     return out.slice(0, 10);
   }
 
-  // ── Переклад ───────────────────────────────────────────────────
   async function doTranslate() {
     var da = document.getElementById("daInput").value.trim();
     if (!da) return;
@@ -284,6 +335,7 @@
     }
   }
 
+  // ── Операції зі словником ──────────────────────────────────────
   function saveWord() {
     var src = (lastTranslated || document.getElementById("daInput").value).trim();
     var tgt = document.getElementById("ukInput").value.trim();
@@ -291,25 +343,51 @@
     var da = inputDir === "da2uk" ? src : tgt;
     var uk = inputDir === "da2uk" ? tgt : src;
     if (!da || !uk) return;
-    var exists = deck.find(function (c) { return c.da.toLowerCase() === da.toLowerCase(); });
-    if (exists) { exists.uk = uk; }
+    var exists = deck.find(function (c) { return keyOf(c.da) === keyOf(da); });
+    var card;
+    if (exists) { exists.uk = uk; exists.updated_at = Date.now(); card = exists; }
     else {
-      deck.unshift({
-        id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        da: da, uk: uk, box: 1, due: Date.now(), created: Date.now()
-      });
+      card = { id: genId(), da: da, uk: uk, box: 1, due: Date.now(), created: Date.now(), updated_at: Date.now() };
+      deck.unshift(card);
     }
     save(deck);
+    pushOne(card);
     document.getElementById("daInput").value = "";
     document.getElementById("ukInput").value = "";
     document.getElementById("variantChips").innerHTML = "";
     document.getElementById("result").style.display = "none";
     lastTranslated = "";
     document.getElementById("daInput").focus();
-    render();
+    renderDict(); renderHeader();
   }
 
-  function deleteWord(id) { deck = deck.filter(function (c) { return c.id !== id; }); save(deck); render(); }
+  function deleteWord(id) {
+    var c = deck.find(function (x) { return x.id === id; });
+    if (c) delOne(c);
+    deck = deck.filter(function (x) { return x.id !== id; });
+    save(deck);
+    if (editingId === id) editingId = null;
+    renderDict(); renderHeader();
+  }
+
+  function editWord(id) { editingId = id; renderDict(); }
+  function cancelEdit() { editingId = null; renderDict(); }
+  function saveEdit(id) {
+    var c = deck.find(function (x) { return x.id === id; });
+    if (!c) { editingId = null; renderDict(); return; }
+    var newDa = val("editda_" + id), newUk = val("edituk_" + id);
+    if (!newDa || !newUk) return;
+    var oldDa = c.da;
+    if (keyOf(oldDa) !== keyOf(newDa)) {
+      delOne(c);                 // ключ змінився — прибрати старий рядок у хмарі
+      c.da = newDa;
+    }
+    c.uk = newUk; c.updated_at = Date.now();
+    save(deck);
+    pushOne(c);
+    editingId = null;
+    renderDict(); renderHeader();
+  }
 
   function exportCsv() {
     var csv = deck.map(function (c) { return '"' + c.da + '","' + (c.uk || "").replace(/"/g, "'") + '"'; }).join("\n");
@@ -317,7 +395,7 @@
     catch (e) { prompt("Скопіюй вручну:", csv); }
   }
 
-  // ── Резервна копія (експорт/імпорт у файл) ─────────────────────
+  // ── Резервна копія (файл) ──────────────────────────────────────
   function backupExport() {
     if (!deck.length) { alert("Словник порожній — нема чого зберігати."); return; }
     var payload = { app: "slovnyk", version: 1, exported: Date.now(), deck: deck };
@@ -329,7 +407,6 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
-
   function backupImport(e) {
     var file = e.target.files && e.target.files[0];
     if (!file) return;
@@ -340,21 +417,19 @@
         var incoming = Array.isArray(data) ? data : (data.deck || []);
         if (!Array.isArray(incoming)) throw new Error("bad");
         var existing = {};
-        deck.forEach(function (c) { existing[(c.da || "").toLowerCase()] = true; });
-        var added = 0;
+        deck.forEach(function (c) { existing[keyOf(c.da)] = true; });
+        var added = 0, imported = [];
         incoming.forEach(function (c) {
           if (!c || !c.da || !c.uk) return;
-          var k = c.da.toLowerCase();
+          var k = keyOf(c.da);
           if (existing[k]) return;
           existing[k] = true;
-          deck.unshift({
-            id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-            da: c.da, uk: c.uk,
-            box: c.box || 1, due: c.due || Date.now(), created: c.created || Date.now()
-          });
-          added++;
+          var nc = { id: genId(), da: c.da, uk: c.uk, box: c.box || 1, due: c.due || Date.now(), created: c.created || Date.now(), updated_at: Date.now() };
+          deck.unshift(nc); imported.push(nc); added++;
         });
-        save(deck); render();
+        save(deck);
+        if (signedInUser && imported.length) pushMany(imported);
+        renderDict(); renderHeader();
         alert("Відновлено. Додано нових слів: " + added + ". Усього у словнику: " + deck.length + ".");
       } catch (err) {
         alert("Не вдалося прочитати файл. Це має бути файл копії (.json), збережений цією програмою.");
@@ -372,50 +447,97 @@
     var pool = all ? deck.slice() : deck.filter(function (c) { return c.due <= now; });
     var ids = pool.map(function (c) { return c.id; });
     for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
-    queue = ids; revealed = false; render();
+    queue = ids; revealed = false; renderTrain();
   }
   function grade(known) {
     if (!queue || !queue.length) return;
     var id = queue[0];
     var c = deck.find(function (x) { return x.id === id; });
-    if (c) { c.box = known ? Math.min(c.box + 1, 5) : 1; c.due = known ? Date.now() + INTERVAL[c.box] * DAY : Date.now(); }
+    if (c) {
+      c.box = known ? Math.min(c.box + 1, 5) : 1;
+      c.due = known ? Date.now() + INTERVAL[c.box] * DAY : Date.now();
+      c.updated_at = Date.now();
+    }
     save(deck);
+    if (c) pushOne(c);
     var rest = queue.slice(1); if (!known) rest.push(id);
-    queue = rest; revealed = false; render();
+    queue = rest; revealed = false;
+    renderTrain(); renderHeader();
   }
 
   function setTab(t) { tab = t; if (t === "train") queue = null; render(); }
 
   // ── Рендер ─────────────────────────────────────────────────────
-  function render() {
-    document.getElementById("tab-dict").className = "tab" + (tab === "dict" ? " active" : "");
-    document.getElementById("tab-train").className = "tab" + (tab === "train" ? " active" : "");
-    document.getElementById("view-dict").style.display = tab === "dict" ? "block" : "none";
-    document.getElementById("view-train").style.display = tab === "train" ? "block" : "none";
-    document.getElementById("sub").textContent = deck.length + " слів · до повторення: " + dueCount();
+  function syncLabel() {
+    if (!supa) return "";
+    if (syncState === "signedout") return "☁ не підʼєднано";
+    if (syncState === "syncing") return "⟳ синхронізую…";
+    if (syncState === "synced") return "☁ синхронізовано";
+    if (syncState === "error") return "⚠ помилка синхронізації";
+    return "";
+  }
 
+  function renderHeader() {
+    document.getElementById("sub").textContent = deck.length + " слів · до повторення: " + dueCount();
     var badge = document.getElementById("dueBadge"), dc = dueCount();
     if (dc > 0) { badge.style.display = "inline-block"; badge.textContent = dc; } else badge.style.display = "none";
+    var ss = document.getElementById("syncStatus");
+    if (!supa) { ss.style.display = "none"; }
+    else { ss.style.display = "block"; ss.textContent = syncLabel(); }
+  }
 
+  function renderDict() {
     var list = document.getElementById("dictList");
     var header = document.getElementById("dictHeader");
     var exportWrap = document.getElementById("exportWrap");
+    var search = document.getElementById("searchInput");
+
     if (deck.length === 0) {
       list.innerHTML = '<div class="muted center" style="padding:20px; font-size:14px;">Словник порожній. Додай перше слово вище.</div>';
-      header.style.display = "none"; exportWrap.style.display = "none";
+      header.style.display = "none"; exportWrap.style.display = "none"; search.style.display = "none";
     } else {
-      header.style.display = "block"; header.textContent = "Збережені слова";
+      search.style.display = "block";
       exportWrap.style.display = "block";
-      list.innerHTML = deck.map(function (c) {
-        return '<div class="word-item"><div><div class="word-da">' + esc(c.da) + '</div>' +
-          '<div class="word-uk">' + esc(c.uk) + '</div></div>' +
-          '<div class="word-actions">' +
-          '<button class="spk" onclick="speakWord(\'' + c.id + '\')" title="Прослухати">🔊</button>' +
-          '<button class="del" onclick="deleteWord(\'' + c.id + '\')" title="Видалити">🗑</button></div></div>';
-      }).join("");
+      var f = dictFilter.trim().toLowerCase();
+      var shown = f ? deck.filter(function (c) {
+        return c.da.toLowerCase().indexOf(f) !== -1 || (c.uk || "").toLowerCase().indexOf(f) !== -1;
+      }) : deck;
+      header.style.display = "block";
+      header.textContent = f ? ("Знайдено: " + shown.length) : "Збережені слова";
+      if (!shown.length) {
+        list.innerHTML = '<div class="muted center" style="padding:16px; font-size:14px;">Нічого не знайдено.</div>';
+      } else {
+        list.innerHTML = shown.map(function (c) {
+          if (editingId === c.id) {
+            return '<div class="word-item" style="flex-direction:column; align-items:stretch; gap:8px;">' +
+              '<input id="editda_' + c.id + '" value="' + escAttr(c.da) + '" autocapitalize="none" />' +
+              '<input id="edituk_' + c.id + '" value="' + escAttr(c.uk) + '" />' +
+              '<div class="row"><button class="btn soft" onclick="saveEdit(\'' + c.id + '\')">Зберегти</button>' +
+              '<button class="btn ghost" onclick="cancelEdit()">Скасувати</button></div></div>';
+          }
+          return '<div class="word-item"><div style="min-width:0;"><div class="word-da">' + esc(c.da) + '</div>' +
+            '<div class="word-uk">' + esc(c.uk) + '</div></div>' +
+            '<div class="word-actions">' +
+            '<button class="spk" onclick="speakWord(\'' + c.id + '\')" title="Прослухати">🔊</button>' +
+            '<button class="iconbtn" onclick="editWord(\'' + c.id + '\')" title="Редагувати">✎</button>' +
+            '<button class="iconbtn" onclick="deleteWord(\'' + c.id + '\')" title="Видалити">🗑</button></div></div>';
+        }).join("");
+      }
     }
     var bb = document.getElementById("backupBtn"); if (bb) bb.disabled = deck.length === 0;
 
+    // панель синхронізації
+    var sw = document.getElementById("syncWrap");
+    if (!supa) { sw.style.display = "none"; }
+    else {
+      sw.style.display = "block";
+      document.getElementById("syncSignedOut").style.display = signedInUser ? "none" : "block";
+      document.getElementById("syncSignedIn").style.display = signedInUser ? "block" : "none";
+      if (signedInUser) document.getElementById("syncWho").textContent = "Увійшли як " + (signedInUser.email || "—");
+    }
+  }
+
+  function renderTrain() {
     var menu = document.getElementById("trainMenu");
     var cardWrap = document.getElementById("trainCard");
     if (queue === null) {
@@ -429,15 +551,15 @@
           '<div class="spacer"></div>' +
           '<button class="btn soft" onclick="startSession(true)">Тренувати всі (' + deck.length + ')</button>' +
           '<div class="toggle">' +
-            '<button class="' + (dir === "da2uk" ? "on" : "") + '" onclick="dir=\'da2uk\';render()">Слово → переклад</button>' +
-            '<button class="' + (dir === "uk2da" ? "on" : "") + '" onclick="dir=\'uk2da\';render()">Переклад → слово</button>' +
+            '<button class="' + (dir === "da2uk" ? "on" : "") + '" onclick="dir=\'da2uk\';renderTrain()">Слово → переклад</button>' +
+            '<button class="' + (dir === "uk2da" ? "on" : "") + '" onclick="dir=\'uk2da\';renderTrain()">Переклад → слово</button>' +
           '</div>';
       }
     } else if (queue.length === 0) {
       menu.style.display = "block"; cardWrap.style.display = "none";
       menu.innerHTML = '<div style="font-family:var(--serif); font-size:20px; margin-bottom:8px;">Готово 🎉</div>' +
         '<div class="muted" style="font-size:14px; margin-bottom:18px;">Сесію завершено. Слова спливуть за розкладом.</div>' +
-        '<button class="btn soft" onclick="queue=null;render()">До меню</button>';
+        '<button class="btn soft" onclick="queue=null;renderTrain()">До меню</button>';
     } else {
       menu.style.display = "none"; cardWrap.style.display = "block";
       var c = deck.find(function (x) { return x.id === queue[0]; });
@@ -451,10 +573,127 @@
       var ctrl = document.getElementById("trainControls");
       ctrl.innerHTML = revealed
         ? '<div class="row"><button class="btn again" onclick="grade(false)">Ще раз</button><button class="btn success" onclick="grade(true)">Знаю</button></div>'
-        : '<button class="btn primary" onclick="revealed=true;render()">Показати відповідь</button>';
+        : '<button class="btn primary" onclick="revealed=true;renderTrain()">Показати відповідь</button>';
     }
   }
 
+  function render() {
+    document.getElementById("tab-dict").className = "tab" + (tab === "dict" ? " active" : "");
+    document.getElementById("tab-train").className = "tab" + (tab === "train" ? " active" : "");
+    document.getElementById("view-dict").style.display = tab === "dict" ? "block" : "none";
+    document.getElementById("view-train").style.display = tab === "train" ? "block" : "none";
+    renderHeader(); renderDict(); renderTrain();
+  }
+
+  // ── Supabase: синхронізація ────────────────────────────────────
+  function toRow(c) {
+    return { user_id: signedInUser.id, id: keyOf(c.da), da: c.da, uk: c.uk,
+             box: c.box || 1, due: c.due || Date.now(), created: c.created || Date.now(),
+             updated_at: c.updated_at || Date.now() };
+  }
+  function pushOne(c) {
+    if (!supa || !signedInUser) return;
+    supa.from("words").upsert(toRow(c), { onConflict: "user_id,id" })
+      .then(function (r) { if (r.error) setSync("error"); });
+  }
+  function pushMany(cards) {
+    if (!supa || !signedInUser || !cards.length) return;
+    supa.from("words").upsert(cards.map(toRow), { onConflict: "user_id,id" })
+      .then(function (r) { if (r.error) setSync("error"); });
+  }
+  function delOne(c) {
+    if (!supa || !signedInUser) return;
+    supa.from("words").delete().eq("user_id", signedInUser.id).eq("id", keyOf(c.da));
+  }
+
+  function setSync(state) { syncState = state; renderHeader(); }
+
+  async function fullSync() {
+    if (!supa || !signedInUser) return;
+    setSync("syncing");
+    try {
+      var res = await supa.from("words").select("*").eq("user_id", signedInUser.id);
+      if (res.error) throw res.error;
+      var remote = res.data || [];
+      var remoteByKey = {};
+      remote.forEach(function (r) { remoteByKey[r.id] = r; });
+      var localByKey = {};
+      deck.forEach(function (c) { localByKey[keyOf(c.da)] = c; });
+
+      // віддалені слова, яких нема локально → додати
+      remote.forEach(function (r) {
+        if (!localByKey[r.id]) {
+          var nc = { id: genId(), da: r.da, uk: r.uk, box: r.box || 1, due: r.due || Date.now(), created: r.created || Date.now(), updated_at: r.updated_at || 0 };
+          deck.push(nc); localByKey[r.id] = nc;
+        }
+      });
+
+      // розв'язання конфліктів + збір того, що треба відправити
+      var toPush = [];
+      deck.forEach(function (c) {
+        var k = keyOf(c.da), r = remoteByKey[k];
+        if (!r) { toPush.push(c); return; }
+        var localBetter = (c.box || 1) > (r.box || 1) ||
+                          ((c.box || 1) === (r.box || 1) && (c.updated_at || 0) >= (r.updated_at || 0));
+        if (localBetter) {
+          if (c.uk !== r.uk || (c.box || 1) !== (r.box || 1) || (c.due || 0) !== (r.due || 0)) toPush.push(c);
+        } else {
+          c.uk = r.uk; c.box = r.box; c.due = r.due; c.created = c.created || r.created; c.updated_at = r.updated_at;
+        }
+      });
+
+      if (toPush.length) {
+        var up = await supa.from("words").upsert(toPush.map(toRow), { onConflict: "user_id,id" });
+        if (up.error) throw up.error;
+      }
+      save(deck); render(); setSync("synced");
+    } catch (e) { setSync("error"); }
+  }
+
+  // ── Автентифікація ─────────────────────────────────────────────
+  function authMsg(t) { var e = document.getElementById("authMsg"); if (e) e.textContent = t || ""; }
+  async function authSignUp() {
+    if (!supa) return;
+    var email = val("authEmail"), pass = val("authPass");
+    if (!email || pass.length < 6) { authMsg("Введи email і пароль (мінімум 6 символів)."); return; }
+    authMsg("Реєструю…");
+    try {
+      var r = await supa.auth.signUp({ email: email, password: pass });
+      if (r.error) { authMsg("Помилка: " + r.error.message); return; }
+      if (r.data && r.data.session) authMsg("Готово!");
+      else authMsg("Перевір пошту й підтверди реєстрацію, потім натисни «Увійти».");
+    } catch (e) { authMsg("Помилка мережі."); }
+  }
+  async function authSignIn() {
+    if (!supa) return;
+    var email = val("authEmail"), pass = val("authPass");
+    if (!email || !pass) { authMsg("Введи email і пароль."); return; }
+    authMsg("Входжу…");
+    try {
+      var r = await supa.auth.signInWithPassword({ email: email, password: pass });
+      if (r.error) { authMsg("Помилка: " + r.error.message); return; }
+      authMsg("");
+    } catch (e) { authMsg("Помилка мережі."); }
+  }
+  async function authSignOut() { if (supa) { try { await supa.auth.signOut(); } catch (e) {} } }
+
+  // ── Старт ──────────────────────────────────────────────────────
+  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+    try { supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { supa = null; }
+  }
+  if (supa) {
+    syncState = "signedout";
+    supa.auth.getSession().then(function (res) {
+      var s = res && res.data ? res.data.session : null;
+      if (s && s.user) { signedInUser = s.user; fullSync(); } else { setSync("signedout"); }
+      renderHeader(); renderDict();
+    });
+    supa.auth.onAuthStateChange(function (_evt, session) {
+      signedInUser = session ? session.user : null;
+      if (signedInUser) { fullSync(); } else { setSync("signedout"); }
+      renderHeader(); renderDict();
+    });
+  }
   render();
 </script>
 </body>
