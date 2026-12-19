@@ -178,6 +178,10 @@
   var SUPABASE_URL = "https://twsjslmiqwqhbkgkozfy.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_h7YeEP5lxl64_ClN9XScGg_7Q2gPpWB";
 
+  // Email для сервісу перекладу MyMemory — піднімає денний ліміт
+  // з ~10 000 до ~50 000 слів. Використовується лише у запитах перекладу.
+  var MYMEMORY_EMAIL = "chaplyhina.anastasiia@gmail.com";
+
   // ── Сховище (localStorage; відкат у памʼять) ───────────────────
   var KEY = "slovnyk_v1";
   var memFallback = null;
@@ -314,7 +318,7 @@
     try {
       var sl = inputDir === "da2uk" ? "da" : "uk";
       var tl = inputDir === "da2uk" ? "uk" : "da";
-      var mmUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(da) + "&langpair=" + sl + "|" + tl;
+      var mmUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(da) + "&langpair=" + sl + "|" + tl + "&de=" + encodeURIComponent(MYMEMORY_EMAIL);
       var results = await Promise.all([
         fetchGoogleDict(da, sl, tl).catch(function () { return null; }),
         fetch(mmUrl).then(function (r) { return r.json(); }).catch(function () { return null; })
