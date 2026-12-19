@@ -1,11 +1,13 @@
 // Service worker для «Мій словник» — офлайн-доступ до оболонки застосунку.
 // Переклад і синхронізація потребують мережі; сам застосунок і вже
 // збережені слова працюють офлайн.
-var CACHE = "slovnyk-v1";
+var CACHE = "slovnyk-v2";
 var ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./favicon.svg",
+  "./favicon-32.png",
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png"
