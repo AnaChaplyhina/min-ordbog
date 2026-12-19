@@ -257,20 +257,28 @@
   }
 
   // ── Варіанти перекладу ─────────────────────────────────────────
+  // Відсіює службові повідомлення сервісів (ліміти, попередження, посилання).
+  function isJunk(s) {
+    s = (s || "").trim();
+    if (!s) return true;
+    if (/MYMEMORY|USAGELIMITS|TRANSLATED\.NET|TRANSLATE MORE|USED ALL|NEXT AVAILABLE|WARNING|INVALID|PLEASE SELECT|\.PHP|HTTPS?:\/\//i.test(s)) return true;
+    if (/^DOC$/i.test(s)) return true;
+    return false;
+  }
+
   function extractVariants(data, word, primary) {
     var out = [], seen = {}, w = (word || "").toLowerCase();
     function add(s) {
       s = (s || "").trim(); var k = s.toLowerCase();
-      if (!s || seen[k]) return;
-      if (/MYMEMORY|INVALID|PLEASE SELECT/i.test(s)) return;
+      if (!s || seen[k] || isJunk(s)) return;
       seen[k] = 1; out.push(s);
     }
-    if (primary) primary.split(/\s*[,;/]\s*/).forEach(add);
+    if (primary && !isJunk(primary)) primary.split(/\s*[,;]\s*/).forEach(add);
     var matches = (data && data.matches) ? data.matches : [];
     for (var i = 0; i < matches.length; i++) {
       var seg = (matches[i].segment || "").trim().toLowerCase();
       var tr = (matches[i].translation || "").trim();
-      if (seg === w && tr) tr.split(/\s*[,;/]\s*/).forEach(add);
+      if (seg === w && tr && !isJunk(tr)) tr.split(/\s*[,;]\s*/).forEach(add);
     }
     return out.slice(0, 6);
   }
@@ -290,8 +298,7 @@
     var out = [], seen = {};
     arr.forEach(function (s) {
       s = (s || "").trim(); var k = s.toLowerCase();
-      if (!s || seen[k]) return;
-      if (/MYMEMORY|INVALID|PLEASE SELECT/i.test(s)) return;
+      if (!s || seen[k] || isJunk(s)) return;
       seen[k] = 1; out.push(s);
     });
     return out.slice(0, 10);
@@ -315,9 +322,11 @@
       var g = results[0], mm = results[1];
       var all = [];
       if (g) { if (g.primary) all.push(g.primary); g.syns.forEach(function (s) { all.push(s); }); }
-      if (mm) {
+      // MyMemory: беремо лише якщо відповідь успішна (ліміт дає статус 403/429).
+      var mmOk = mm && (mm.responseStatus === 200 || mm.responseStatus === "200");
+      if (mmOk) {
         var t = mm.responseData ? (mm.responseData.translatedText || "") : "";
-        extractVariants(mm, da, t).forEach(function (v) { all.push(v); });
+        if (!isJunk(t)) extractVariants(mm, da, t).forEach(function (v) { all.push(v); });
       }
       variants = dedupeVariants(all);
     } catch (e) {}
